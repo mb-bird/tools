@@ -1,0 +1,7 @@
+:root{color-scheme:light;--day-bg:#f9fbfa;--day-text:#172b2a;--day-muted:#506865;--day-accent:#186b5e;--day-line:#c4d9d3;--day-panel:#ffffffde;--day-soft:#e7f0ed;--day-gold:#855321}
+:root[data-theme="dark"]{color-scheme:dark}
+.theme-toggle{width:36px;height:36px;justify-content:center;padding:0!important;font:22px/1 Georgia,serif!important;flex-shrink:0}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:root:not([data-theme="dark"]) .brand img,:root:not([data-theme="dark"]) .jasmine-preview img{filter:brightness(.47) saturate(1.8)}
+@media(max-width:760px){header nav{flex-wrap:wrap;justify-content:flex-end;gap:8px!important}header .nav-link{font-size:12px}}
+@media(max-width:440px){header{height:auto!important;min-height:74px;gap:10px;padding-block:10px}header nav{gap:6px!important}header .pill:not(.theme-toggle){padding:6px 10px}header .brand{flex-shrink:0;font-size:22px}header .brand img{width:28px}header .nav-link{font-size:11px}}

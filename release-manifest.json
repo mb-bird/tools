@@ -1,0 +1,12 @@
+{
+  "source_commit": "30119c9f112eeebf23637c5229e63a5dd80e29ce",
+  "source_branch": "origin/design/zasmia-rooms-20261229",
+  "source_path": "tools/",
+  "shared_version": "v1.0.0",
+  "shared_files": {
+    "analytics.js": "b2b1a1b5d823f7d6cf2e58f5683e06bf03d01efc8f10942f93b6405abb79ab16",
+    "mark.svg": "5ec091d1ee1077f6cec3dbae2ebef9befb30ce50ed9075c7ed57c92269822a76",
+    "theme.css": "3ba831afd64aadd4289fc9b9714d69d58a345cca62b3e2c7d58d805513260d67",
+    "theme.js": "62594737c981a766dadcf2f6f2da580435cc07284ce21414e17332e4e021db6b"
+  }
+}

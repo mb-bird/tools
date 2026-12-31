@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Zasmia 小工具箱：PostgreSQL 授权 SQL、Token 成本计算与 JSON 结构比较。">
+<title>Zasmia · 小工具箱</title>
+<link rel="icon" href="shared/mark.svg"><link rel="stylesheet" href="tools.css"><script defer src="tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><a class="brand" href="/"><img src="shared/mark.svg" alt="" width="34" height="34"><span>Zasmia<small>UTILITY SHELF / 小工具</small></span></a><nav aria-label="站点导航"><a href="/explore/">内容花园</a><a href="/methods/">方法库</a><a href="/notes/">工程手记</a><a href="/lab/">实验室</a></nav></header>
+<main id="main">
+<section class="hero">
+<div><p class="eyebrow">FIELD KIT / 便携工具集</p><h1>少查一次文档。<br><span>多做一步验证。</span></h1><p class="lede">收拢日常工程中重复而细小的任务。每件工具都能直接使用：给出输入、查看结果、复制带走。</p><p class="privacy"><span aria-hidden="true">●</span> 所有输入只在当前浏览器计算，本页不发起数据请求，不连接数据库，也不保存输入。</p></div>
+<div class="tool-art" aria-hidden="true"><svg viewBox="0 0 370 294" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="mesh" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#c6d2c1" stroke-width="1"/></pattern></defs><rect width="370" height="294" fill="#e9eee3"/><rect width="370" height="294" fill="url(#mesh)"/><g stroke="#365344" stroke-width="1.7" fill="none"><rect x="35" y="38" width="300" height="218" rx="3"/><path d="M35 110H335M35 183H335M112 38V256"/><ellipse cx="74" cy="61" rx="20" ry="8"/><path d="M54 61v25q20 15 40 0V61M54 74q20 15 40 0"/><path d="M63 158v-22m10 22v-32m10 32v-17m10 17v-42" stroke-width="5"/><path d="M70 199H62L54 218l8 18h8m8-37h7l9 19-9 18h-7" stroke-width="3"/></g><g fill="#294c3b" font-family="monospace" font-weight="bold"><text x="133" y="69" font-size="16">SQL</text><text x="133" y="142" font-size="16">TOKEN</text><text x="133" y="215" font-size="16">JSON</text></g><g fill="#61745f" font-family="monospace" font-size="10"><text x="133" y="88">READ ONLY / GRANTS</text><text x="133" y="161">COST / 1M TOKENS</text><text x="133" y="234">COMPARE / STRUCTURE</text><text x="35" y="23"> ZASMIA — FIELD KIT</text><text x="335" y="273" text-anchor="end">3 UTILITIES · LOCAL</text></g></svg></div>
+</section>
+<nav aria-label="工具导航" class="jump-list"><a href="#pg"><span class="jump-no">01</span><strong>PG 授权 SQL</strong><small>权限与默认授权</small></a><a href="#tokens"><span class="jump-no">02</span><strong>Token 成本</strong><small>输入、缓存与输出</small></a><a href="#json"><span class="jump-no">03</span><strong>JSON 结构对比</strong><small>新增、删除、修改</small></a></nav>
+
+<section id="pg" class="tool" aria-labelledby="pg-title">
+<div class="tool-head"><div><p class="eyebrow">DATABASE / 数据库</p><h2 id="pg-title">PostgreSQL 只读授权生成器</h2><p>为已存在的只读角色生成授权脚本，覆盖历史表与各实际建表者未来创建的表。</p></div><a href="/notes/articles/postgres-default-privileges.html">阅读默认权限机制</a></div>
+<div class="workbench">
+<form id="pg-form" class="input-pane" novalidate>
+<div class="field"><label for="pg-role">目标只读角色</label><input id="pg-role" name="role" value="report_reader" maxlength="128" spellcheck="false" autocapitalize="off" required><small>已存在的角色，不创建用户或密码。</small></div>
+<div class="field"><label for="pg-db">数据库名</label><input id="pg-db" name="database" value="appdb" maxlength="128" spellcheck="false" autocapitalize="off" required></div>
+<div class="field"><label for="pg-schema">模式名（schema）</label><input id="pg-schema" name="schema" value="report" maxlength="128" spellcheck="false" autocapitalize="off" required></div>
+<div class="field"><label for="pg-creators">实际建表角色</label><textarea id="pg-creators" name="creators" rows="3" maxlength="4000" spellcheck="false" autocapitalize="off" required>app_owner
+postgres</textarea><small>每行一个；按 CREATE 当时的 current_user 配置，而不是仅凭表所有者推断。</small></div>
+<div class="actions"><button class="primary" type="submit">生成 SQL</button><button type="button" class="sample" id="pg-example">载入示例</button><button type="button" class="quiet" id="pg-clear">清空</button></div>
+<p class="error" id="pg-error" role="alert" hidden></p>
+</form>
+<div class="result-pane"><div class="result-head"><span>SQL / 仅预览</span><button class="copy" type="button" data-copy="pg-output" disabled>复制脚本</button></div><pre id="pg-output" tabindex="0" aria-live="polite">点击“生成 SQL”查看结果。</pre><p class="result-note" id="pg-status" role="status"></p></div>
+</div><details class="caveat"><summary>使用前检查</summary><ul><li>在目标数据库中用具备相应授权能力的管理员运行；数据库连接、模式 USAGE 和表 SELECT 是不同层级。</li><li>脚本只新增这些授权，不撤销其他角色、PUBLIC、成员关系等带来的既有权限，也不绕过 RLS。在测试库使用实际建表路径验收；不自动赋序列或函数权限。</li><li>默认权限仅影响未来对象，且可能被恢复归档中的 ACL/owner 指令改变。脚本不会连接或修改任何数据库。</li></ul></details>
+</section>
+
+<section id="tokens" class="tool" aria-labelledby="tokens-title">
+<div class="tool-head"><div><p class="eyebrow">AI COST / 费用估算</p><h2 id="tokens-title">Token 成本计算器</h2><p>按输入、缓存命中输入、输出分别计费，再把每次调用放大到批量任务。</p></div><span class="tag">价格由你输入</span></div>
+<div class="workbench">
+<form id="token-form" class="input-pane" novalidate>
+<div class="field"><label for="currency">币种</label><select id="currency" name="currency"><option value="CNY">人民币 CNY</option><option value="USD">美元 USD</option></select><small>仅展示所选币种，不做汇率转换。</small></div>
+<div class="pair-title"><span>单次 Token（个）</span><span>每百万 Token 价格</span></div>
+<div class="field-pair"><div class="field"><label for="ti">非缓存输入</label><input id="ti" value="10000" inputmode="numeric" name="input" required></div><div class="field"><label for="pi">非缓存价格</label><input id="pi" value="2" inputmode="decimal" name="inputPrice" required></div></div>
+<div class="field-pair"><div class="field"><label for="tc">缓存命中输入</label><input id="tc" value="50000" inputmode="numeric" name="cached" required></div><div class="field"><label for="pc">缓存价格</label><input id="pc" value="0.2" inputmode="decimal" name="cachedPrice" required></div></div>
+<div class="field-pair"><div class="field"><label for="to">输出</label><input id="to" value="2000" inputmode="numeric" name="output" required></div><div class="field"><label for="po">输出价格</label><input id="po" value="10" inputmode="decimal" name="outputPrice" required></div></div>
+<div class="field"><label for="runs">相同用量的调用次数</label><input id="runs" value="100" inputmode="numeric" name="runs" required><small>来自 API 的实测账单时，注意输入总数通常已包含缓存部分，请先拆分，避免双计。</small></div>
+<div class="actions"><button class="primary" type="submit">计算成本</button><button type="button" class="sample" id="token-example">载入示例</button><button type="button" class="quiet" id="token-clear">清空</button></div>
+<p class="error" id="token-error" role="alert" hidden></p>
+</form>
+<div class="result-pane cost-result"><div class="result-head"><span>ESTIMATE / 估算</span><button class="copy" type="button" data-copy="token-output" disabled>复制明细</button></div><div class="cost-top"><span>批量合计</span><output id="cost-total">—</output><small>价格 × Token 数 ÷ 1,000,000 × 次数</small></div><dl class="cost-lines"><div><dt>非缓存输入 / 次</dt><dd id="cost-input">—</dd></div><div><dt>缓存输入 / 次</dt><dd id="cost-cached">—</dd></div><div><dt>输出 / 次</dt><dd id="cost-output">—</dd></div><div class="total-line"><dt>单次合计</dt><dd id="cost-single">—</dd></div></dl><pre id="token-output" class="compact" tabindex="0" aria-live="polite">示例价格仅用于演示计算，不代表任何模型现价。</pre><p class="result-note" id="token-status" role="status"></p></div>
+</div><details class="caveat"><summary>估算边界</summary><p>真实费用以供应商账单与计费规则为准。未纳入缓存写入、工具费、推理专项计费、套餐额度、批量折扣、税费或人工返工。各次用量不同时，请使用聚合后的各类 Token 数，并把调用次数设为 1。金额采用 JavaScript 浮点数，仅适合估算。</p></details>
+</section>
+
+<section id="json" class="tool" aria-labelledby="json-title">
+<div class="tool-head"><div><p class="eyebrow">DATA / 数据结构</p><h2 id="json-title">JSON 结构对比</h2><p>比较两份 JSON，忽略对象的键排列，列出路径级新增、删除和修改。数组按索引比较。</p></div><span class="tag">本地解析</span></div>
+<form id="json-form" class="json-form" novalidate><div class="json-grid"><div class="field"><label for="json-before">原始 JSON（Before）</label><textarea id="json-before" class="code" spellcheck="false" maxlength="500000" rows="11">{ "service": "agent", "limits": { "timeout": 20, "retries": 2 }, "tags": ["dev"], "enabled": true }</textarea></div><div class="field"><label for="json-after">目标 JSON（After）</label><textarea id="json-after" class="code" spellcheck="false" maxlength="500000" rows="11">{ "service": "agent", "limits": { "timeout": 30, "retryDelay": 500 }, "tags": ["dev", "metrics"], "enabled": true }</textarea></div></div><div class="actions"><button type="submit" class="primary">比较结构</button><button type="button" class="sample" id="json-format">格式化两侧</button><button type="button" class="sample" id="json-example">载入示例</button><button type="button" class="quiet" id="json-clear">清空</button><button type="button" class="copy light-copy" data-copy="json-output" disabled>复制差异</button></div><p class="error" id="json-error" role="alert" hidden></p></form>
+<div class="diff-head"><div class="diff-badge added"><span>新增</span><strong id="diff-added">—</strong></div><div class="diff-badge removed"><span>删除</span><strong id="diff-removed">—</strong></div><div class="diff-badge changed"><span>修改</span><strong id="diff-changed">—</strong></div><p id="json-status" role="status">等待比较。</p></div>
+<div class="diff-table" tabindex="0" aria-label="差异明细，可横向滚动"><table><caption class="sr-only">JSON 路径级变化</caption><thead><tr><th scope="col">变化</th><th scope="col">JSON 路径</th><th scope="col">原始值</th><th scope="col">目标值</th></tr></thead><tbody id="diff-body"><tr><td colspan="4">使用示例或粘贴两份 JSON 后点击比较。</td></tr></tbody></table></div>
+<pre id="json-output" hidden></pre>
+<details class="caveat"><summary>比较规则与限制</summary><p>数组插入可能表现为多个索引修改，并不是最短编辑序列；新增或移除整个对象时按该子树路径计一次。每侧最多 50 万字符、嵌套最多 100 层，最多展示与复制 500 条差异（完整统计仍计算）；数字按 JavaScript JSON.parse 的 Number 处理，超出安全整数范围的精确 ID 应改用字符串，重复键以最后一个值为准。路径采用 JSON Pointer（~ 与 / 分别转义为 ~0、~1），根节点显示为（根）。本工具不保存粘贴内容。</p></details>
+</section>
+
+<section class="next"><div><p class="eyebrow">BUILT FOR PRACTICE</p><h2>工具之外，留下方法。</h2><p>遇到同一个问题两次，就值得做成可复用的小工具；遇到复杂的问题，就试着写成手册。</p></div><a href="/methods/">到方法库</a><a href="/explore/">内容花园</a></section>
+</main><footer><a class="brand" href="/"><img src="shared/mark.svg" alt="" width="26" height="26"> Zasmia</a><span>小工具 · 在浏览器内计算</span><a href="/explore/">探索更多</a></footer>
+</body></html>
